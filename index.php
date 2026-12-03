@@ -1,20 +1,21 @@
 <?php
 /*
- * index.php - Trang chủ (Careers) của Lumina Learn
+ * index.php - Homepage of Lumina Learn
  * ----------------------------------------------------------
- * Trang được ghép từ 3 mảnh dùng chung:
- *   header.inc : phần <head> và thẻ mở <body>
- *   nav.inc    : thanh menu điều hướng
- *   footer.inc : footer, nút Zalo, thẻ đóng </body></html>
- * Phần ở giữa (<main>) là nội dung riêng của trang này.
+ * The page is assembled from 3 shared components:
+ *   header.inc : the <head> section and opening <body> tag
+ *   nav.inc    : the navigation menu
+ *   footer.inc : the footer, Zalo button, and closing </body></html> tags
+ *
+ * The middle section (<main>) contains the content specific to this page.
  */
  
-// 1. Khai báo thông tin của trang (header.inc và nav.inc sẽ dùng)
-$pageTitle   = "Lumina Learn | Careers";  // tiêu đề trên tab trình duyệt
-$bodyClass   = "home-page";               // class cho thẻ <body>
-$currentPage = "home";                    // để menu "Home" được tô sáng
+// 1. Call variables for header.inc and nav.inc
+$pageTitle   = "Lumina Learn";             // title for <title> tag
+$bodyClass   = "home-page";               // class for <body> tag
+$currentPage = "home";                    // menu item to highlight (home, jobs, about, contact, login, manage)
  
-// 2. Chèn phần đầu trang và menu
+// 2. add header and nav
 include "inc/header.inc";
 include "inc/nav.inc";
 ?>
@@ -225,7 +226,7 @@ include "inc/nav.inc";
     </main>
  
 <?php
-// 3. Chèn phần cuối trang (footer + nút Zalo + đóng thẻ)
+// 3. Footer (footer + Zalo button + body tag close)
 include "inc/footer.inc";
 ?>
  

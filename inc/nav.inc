@@ -2,27 +2,28 @@
 /*
  * nav.inc
  * ----------------------------------------------------------
- * Thanh điều hướng (logo + menu + nút Apply), dùng chung cho mọi trang.
+ * Navigation bar (logo + menu + Apply button), shared by all pages.
  *
- * Trang nào include file này thì khai báo trước biến:
- *   $currentPage : tên trang hiện tại, một trong các giá trị
+ * Pages that include this file should define this variable first:
+ *   $currentPage : the name of the current page, one of these values:
  *                  "home", "jobs", "about", "apply"
  *
- * Menu của trang hiện tại sẽ có class "active" và aria-current="page"
- * để CSS tô sáng mục đó.
+ * The menu item matching the current page will have the "active"
+ * class and aria-current="page" so CSS can highlight it.
  */
 
 if (!isset($currentPage)) {
     $currentPage = "";
 }
 
-// Bước 1: mặc định mọi mục menu chỉ có class "nav-link"
+// Step 1: Set all menu items to the default "nav-link" class
 $homeLink  = 'class="nav-link"';
 $jobsLink  = 'class="nav-link"';
 $aboutLink = 'class="nav-link"';
 
-// Bước 2: mục nào trùng với trang hiện tại thì thêm "active"
-// và aria-current="page" (giúp trình đọc màn hình biết đang ở trang nào)
+// Step 2: Add "active" and aria-current="page" to the current page's menu item
+// This also helps screen readers identify which page is currently open.
+
 if ($currentPage == "home") {
     $homeLink = 'class="nav-link active" aria-current="page"';
 }
@@ -84,8 +85,10 @@ if ($currentPage == "about") {
     <div class="header-actions">
         <a class="apply-button" href="apply.php">Apply</a>
 
-        <!-- Nút cho HR: chưa đăng nhập thì hiện "Log in",
-             đã đăng nhập thì hiện "Manage" và "Log out" -->
+        <!-- HR buttons:
+             Show "Log in" when the user is not logged in.
+             Show "Log out" when the user is logged in. -->
+             
         <?php if (isset($_SESSION["username"])): ?>
             <a class="nav-link" href="logout.php">Log out</a>
         <?php else: ?>

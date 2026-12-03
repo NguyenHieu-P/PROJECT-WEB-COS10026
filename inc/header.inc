@@ -2,17 +2,19 @@
 /*
  * header.inc
  * ----------------------------------------------------------
- * Phần đầu của MỌI trang: từ <!DOCTYPE html> đến thẻ mở <body>.
+ * This file contains the common beginning section of every page,
+ * from <!DOCTYPE html> to the opening <body> tag.
  *
- * Trang nào muốn dùng file này thì khai báo 2 biến TRƯỚC khi include:
- *   $pageTitle  : tiêu đề hiện trên tab trình duyệt
- *   $bodyClass  : class CSS gắn vào thẻ <body> (ví dụ "home-page")
+ * Any page that uses this file should declare two variables
+ * before including it:
  *
- * Nếu trang quên khai báo, ta dùng giá trị mặc định bên dưới
- * để trang không bị lỗi.
+ * $pageTitle : The title displayed on the browser tab.
+ * $bodyClass : The CSS class added to the <body> tag.
+ *
+ * If a page does not declare these variables,
+ * default values will be used to prevent errors.
  */
 
-// isset() kiểm tra biến đã có giá trị chưa. Chưa có thì gán mặc định.
 if (!isset($pageTitle)) {
     $pageTitle = "Lumina Learn";
 }
@@ -28,13 +30,14 @@ if (!isset($bodyClass)) {
     <meta name="theme-color" content="#3933ad">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Lumina Learn">
-    <?php // echo: in giá trị của biến PHP ra HTML ?>
+    <?php // echo: print a variable PHP to HTML ?>
     <meta property="og:title" content="<?php echo $pageTitle; ?>">
     <meta property="og:description" content="Join Lumina Learn and help make digital education accessible to everyone.">
     <title><?php echo $pageTitle; ?></title>
     <link rel="icon" href="images/favicon.ico" sizes="any">
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
     <link rel="preload" as="image" href="images/hero-classroom.webp">
+
     <!--LINK TO style.css-->
     <link rel="stylesheet" href="styles.css">
 </head>

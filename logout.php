@@ -1,11 +1,11 @@
 <?php
 /*
- * logout.php - Đăng xuất
+ * logout.php 
  * ----------------------------------------------------------
- * Xoá toàn bộ dữ liệu session rồi quay về trang đăng nhập.
+ * Delete all session variables and destroy the session, then redirect to login.php
  */
-session_start();      // phải mở session thì mới xoá được
-$_SESSION = [];       // xoá mọi biến trong session
-session_destroy();    // huỷ session trên server
+session_start();      
+$_SESSION = [];       // clear all session variables
+session_destroy();    // destroy the session itself
 header("Location: login.php");
 exit();

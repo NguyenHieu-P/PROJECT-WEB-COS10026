@@ -2,35 +2,25 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 /*
- * login.php - Trang đăng nhập cho HR Manager
+ * login.php - HR Manager Login Page
  * ----------------------------------------------------------
- * Luồng xử lý:
- *   1. Nếu đã đăng nhập rồi thì chuyển thẳng sang manage.php.
- *   2. Nếu người dùng bấm "Log in" (form gửi bằng POST):
- *        - lấy username, password
- *        - tìm username trong bảng `user`
- *        - so sánh mật khẩu gõ vào với mật khẩu lưu trong DB (dạng chữ thường)
- *        - đúng: lưu tên vào $_SESSION rồi chuyển sang manage.php
- *        - sai : hiện thông báo lỗi
- *   3. Hiện form đăng nhập.
- * Tài khoản mặc định cho người chấm: admin / admin
+ * This page allows HR managers to log in to the system.
  */
 
-// session_start() phải gọi TRƯỚC mọi HTML. Session giúp "nhớ" người
-// dùng đã đăng nhập khi họ chuyển qua lại giữa các trang.
 session_start();
 
 
-// Bước 1: đã đăng nhập thì không cần hiện form nữa
+// Step 1: If logged in, redirect to manage.php
 if (isset($_SESSION["username"])) {
     header("Location: manage.php");
     exit();
 }
 
-$error = "";      // thông báo lỗi (rỗng = không có lỗi)
-$username = "";   // giữ lại username đã gõ để hiện lại trong ô nhập
+// Step 1b: Initialize variables for form processing
+$error = "";      // no error message yet
+$username = "";   // keep the username entered for re-display in the input field
 
-// Bước 2: xử lý khi form được gửi
+// Step 2: process the form submission
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = isset($_POST["username"]) ? trim($_POST["username"]) : "";
     $password = isset($_POST["password"]) ? $_POST["password"] : "";
@@ -38,26 +28,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($username === "" || $password === "") {
         $error = "Please enter both username and password.";
     } else {
-        // Kết nối database bằng thông tin trong settings.php
+        // 2a. Connect to the database
         require_once("settings.php");
         $conn = @mysqli_connect($host, $user, $pwd, $sql_db);
 
         if (!$conn) {
             $error = "Unable to connect to the database.";
         } else {
-            // 2b. Tìm người dùng theo username (prepared statement chống SQL injection)
-            $stmt = mysqli_prepare($conn, "SELECT password FROM `user` WHERE username = ?");
+            // 2b. Find the user by username (prepared statement anti SQL injection)
+            $stmt = mysqli_prepare($conn, "SELECT password FROM `user` WHERE username = ?"); /*create a prepared statement */
             mysqli_stmt_bind_param($stmt, "s", $username);
             mysqli_stmt_execute($stmt);
             $result = mysqli_stmt_get_result($stmt);
-            $row = mysqli_fetch_assoc($result);   // null nếu không tìm thấy
+            $row = mysqli_fetch_assoc($result);   // null if no such user, or array with "password" key if found
             mysqli_stmt_close($stmt);
             mysqli_close($conn);
 
-            // 2c. So sánh mật khẩu người dùng gõ với mật khẩu trong DB
-            if ($row && $password === $row["password"]) {   // so sánh mật khẩu chữ thường
-                session_regenerate_id(true);           // đổi mã session sau khi đăng nhập (an toàn hơn)
-                $_SESSION["username"] = $username;     // đánh dấu "đã đăng nhập"
+            // 2c. Check if user exists and password matches
+            if ($row && $password === $row["password"]) {   // passwords are stored in plain text 
+                session_regenerate_id(true);           // prevent session fixation attacks
+                $_SESSION["username"] = $username;     // store username in session to remember the user
                 header("Location: manage.php");
                 exit();
             } else {
@@ -67,9 +57,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-// Bước 3: hiện trang (dùng lại header, nav, footer chung)
+// Step 3: display the page (reusing header, nav, footer)
 $pageTitle   = "Lumina Learn | HR Login";
-$bodyClass   = "apply-page";   // mượn style form của trang Apply
+$bodyClass   = "apply-page";   // class for <body> tag
 $currentPage = "";
 include "inc/header.inc";
 include "inc/nav.inc";
