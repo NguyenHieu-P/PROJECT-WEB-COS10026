@@ -33,13 +33,13 @@
     <a href="index.php#home">
      Home
     </a>
-    <a href="jobs.html">
+    <a href="jobs.php">
      Jobs
     </a>
-    <a href="apply.html">
+    <a href="apply.php">
      Apply
     </a>
-    <a aria-current="page" href="about.html">
+    <a aria-current="page" href="about.php">
      About
     </a>
    </div>
@@ -76,7 +76,7 @@
     © 2026 Lumina Learn. All rights reserved.
    </p>
    <a aria-label="Message Lumina Learn on Messenger (opens in a new tab)" class="messenger-float" href="https://m.me/61596296752214" rel="noopener noreferrer" target="_blank">
-    <img alt="" height="52" src="images/messenger-icon.svg" width="52"/>
+    <img alt="" height="52" src="images/messenger-icon.webp" width="52"/>
    </a>
   </footer>
  </body>

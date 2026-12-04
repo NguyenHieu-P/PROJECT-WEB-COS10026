@@ -226,7 +226,7 @@ $job_count = mysqli_num_rows($result);
                                 </section>
 
                                 <footer class = "job-detail-footer">
-                                    <a class = "button button-primary" href = "apply.html">Apply for this role</a>
+                                    <a class = "button button-primary" href = "apply.php">Apply for this role</a>
                                     <p> Use reference
                                         <strong class = "job-reference">
                                             <?php echo htmlspecialchars($job['job_reference']); ?>
@@ -250,7 +250,7 @@ $job_count = mysqli_num_rows($result);
                             <li><span class="jobs-step-number" aria-hidden="true">03</span><div><h3>Review and submit</h3><p>Check your entries and correct any highlighted errors before submitting.</p></div></li>
                         </ol>
                         <div class="jobs-steps-footer">
-                        <a class="text-link" href="apply.html">Open application form <span aria-hidden="true">↗</span></a>
+                        <a class="text-link" href="apply.php">Open application form <span aria-hidden="true">↗</span></a>
                         </div>
                     </section>
         </section>

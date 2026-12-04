@@ -1,11 +1,17 @@
+<link href="styles.css" rel="stylesheet">
+
 <?php
 /*
- * manage.php - HR Management Portal
- * ----------------------------------------------------------
- * Only HR users can access this page (must be logged in).
- * Quy ước: form XEM/TÌM/SẮP XẾP gửi bằng GET (chỉ đọc dữ liệu),
- *          form SỬA/XOÁ gửi bằng POST (thay đổi dữ liệu).
+ * manage.php - HR manager page for Lumina Learn.
+ * Queries supported on the eoi table:
+ *   1. List all EOIs
+ *   2. List EOIs for one position
+ *   3. List EOIs for one applicant
+ *   4. Delete all EOIs with a given job reference
+ *   5. Change the Status of one EOI
  */
+
+require_once("settings.php");
  
 // Step 1: Check if user is logged in
 session_start();
@@ -83,7 +89,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
  
 // ==========================================================
-// Step 5. READ FILTERING / SEARCH / SORTING OPTIONS (GET)
+// Step 5. READ FILTERING / SEARCH / SORTING OPTIONS (GET) - Hieu
 // ==========================================================
 $job_ref    = isset($_GET["job_ref"])    ? trim($_GET["job_ref"])    : "";
 $first_name = isset($_GET["first_name"]) ? trim($_GET["first_name"]) : "";
