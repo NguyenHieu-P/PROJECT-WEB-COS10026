@@ -39,7 +39,7 @@
     <a href="apply.php">
      Apply
     </a>
-    <a aria-current="page" href="about.php">
+    <a href="about.php">
      About
     </a>
    </div>

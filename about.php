@@ -1,70 +1,20 @@
 <?php
-/*
- * about.php - About Our Team
- */
-
-// ==========================================================
-// STEP 1. VARIABLES USED BY header.inc AND nav.inc
-// ==========================================================
-$pageTitle   = "Lumina Learn | About Our Team";  // title shown on the browser tab
-$bodyClass   = "about-page";                     // CSS class for the <body> tag
-$currentPage = "about";                          // highlights "About Us" in the menu
-
-// ==========================================================
-// STEP 2. HELPER TO PRINT TEXT SAFELY INTO HTML (prevents HTML/JS injection)
-// ==========================================================
-function about_escape($text) {
-    return htmlspecialchars((string)$text, ENT_QUOTES, "UTF-8");
-}
-
-// ==========================================================
-// STEP 3. LOAD DATA FROM THE `about` TABLE
-// ==========================================================
-// $contributions will look like this:
-//   $contributions["106208949"]["part1"] = "Develops index.html, ..."
-//   $contributions["106208949"]["part2"] = "Converts the Home page ..."
+// About Page - Bùi Đào Việt Anh. AI assisted the PHP checks.
+$pageTitle = "Lumina Learn | About Our Team";
+$bodyClass = "about-page";
+$currentPage = "about";
+require_once __DIR__ . '/inc/about-data.inc';
 $contributions = [];
-$databaseUnavailable = false;   // true = the data could not be loaded
-
-require_once "settings.php";
-
-// Since PHP 8.1, mysqli errors throw exceptions and the page shows error 500.
-// The line below turns that off so we can check for errors with if statements.
-mysqli_report(MYSQLI_REPORT_OFF);
-
-$conn = @mysqli_connect($host, $user, $pwd, $sql_db);
-
-if (!$conn) {
+$databaseUnavailable = false;
+try {
+    $contributions = about_load_contributions();
+} catch (mysqli_sql_exception $error) {
+    error_log('About database unavailable: ' . $error->getMessage());
+    http_response_code(503);
     $databaseUnavailable = true;
-} else {
-    // Use utf8mb4 so Vietnamese accents and the ’ character display correctly
-    mysqli_set_charset($conn, "utf8mb4");
-
-    $result = mysqli_query($conn, "SELECT student_id, part1, part2 FROM about");
-
-    if (!$result) {
-        // Usually means the `about` table has not been created (run about.sql)
-        $databaseUnavailable = true;
-    } else {
-        // Read each row and store it in the array, keyed by student ID
-        while ($row = mysqli_fetch_assoc($result)) {
-            $contributions[$row["student_id"]] = [
-                "part1" => $row["part1"],
-                "part2" => $row["part2"]
-            ];
-        }
-        mysqli_free_result($result);
-    }
-    mysqli_close($conn);
 }
-
-// ==========================================================
-// STEP 4. OUTPUT THE PAGE
-// header.inc already prints <!DOCTYPE html> ... <body>,
-// and footer.inc prints </body></html>, so this file does not repeat them.
-// ==========================================================
-include "inc/header.inc";
-include "inc/nav.inc";
+include __DIR__ . '/inc/header.inc';
+include __DIR__ . '/inc/nav.inc';
 ?>
 
 <!-- Small embedded CSS example required by the assignment. -->
@@ -229,7 +179,7 @@ include "inc/nav.inc";
 <dd class="about-student-id">
        Student ID: 106208949
       </dd>
-<dd class="about-contributions"><p><strong>Part 1</strong><br><?= about_escape($contributions['106208949']['part1'] ?? '') ?></p><p><strong>Part 2</strong><br><?= about_escape(($contributions['106208949']['part2'] ?? '') ?: 'Converts the Home page to PHP, maintains shared page components and styling, and implements the application management page and login/logout functionality.') ?></p></dd>
+<dd class="about-contributions"><p><strong>Part 1</strong><br><?= about_escape($contributions['106208949']['part1'] ?? '') ?></p><p><strong>Part 2</strong><br><?= about_escape($contributions['106208949']['part2'] ?? '') ?></p></dd>
 <dd class="about-quote">
 <span aria-hidden="true" class="about-quote-mark">
         “
@@ -260,7 +210,7 @@ include "inc/nav.inc";
 <dd class="about-student-id">
        Student ID: 105027509
       </dd>
-<dd class="about-contributions"><p><strong>Part 1</strong><br><?= about_escape($contributions['105027509']['part1'] ?? '') ?></p><p><strong>Part 2</strong><br><?= about_escape(($contributions['105027509']['part2'] ?? '') ?: 'Converts the Jobs page to PHP, displays job listings from MySQL and implements keyword searches using prepared statements.') ?></p></dd>
+<dd class="about-contributions"><p><strong>Part 1</strong><br><?= about_escape($contributions['105027509']['part1'] ?? '') ?></p><p><strong>Part 2</strong><br><?= about_escape($contributions['105027509']['part2'] ?? '') ?></p></dd>
 <dd class="about-quote">
 <span aria-hidden="true" class="about-quote-mark">
         “
@@ -291,7 +241,7 @@ include "inc/nav.inc";
 <dd class="about-student-id">
        Student ID: 105709742
       </dd>
-<dd class="about-contributions"><p><strong>Part 1</strong><br><?= about_escape($contributions['105709742']['part1'] ?? '') ?></p><p><strong>Part 2</strong><br><?= about_escape(($contributions['105709742']['part2'] ?? '') ?: 'Converts the application form to PHP, validates submitted data on the server and stores applications in MySQL using prepared statements.') ?></p></dd>
+<dd class="about-contributions"><p><strong>Part 1</strong><br><?= about_escape($contributions['105709742']['part1'] ?? '') ?></p><p><strong>Part 2</strong><br><?= about_escape($contributions['105709742']['part2'] ?? '') ?></p></dd>
 <dd class="about-quote">
 <span aria-hidden="true" class="about-quote-mark">
         “

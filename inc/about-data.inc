@@ -7,7 +7,7 @@ function about_escape(string $value): string
 
 function about_load_contributions(): array
 {
-    require __DIR__ . '/settings.php';
+    require __DIR__ . '/../settings.php';
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $connection = new mysqli($host, $user, $pwd, $sql_db);
     try {

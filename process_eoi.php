@@ -158,7 +158,7 @@ $skill3 = isset($clean_skills[2]) ? $clean_skills[2] : "";
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumina Learn | Application Status</title>
-  <link rel="stylesheet" href="styles/styles.css" />
+  <link rel="stylesheet" href="styles.css" />
   <style>
     .status-box {
       max-width: 720px;
