@@ -2,6 +2,12 @@
 
 A student EdTech recruitment website built with PHP, MySQL and CSS.
 
+## Part 1 preview and Part 2
+
+- [Part 1 static website preview](https://voliad.github.io/test-web-tech/) - the earlier HTML/CSS version, hosted in the team's separate preview repository. Home, Jobs, Apply and About URLs were checked on 5 December 2026 and returned HTTP 200. This preview may differ from the current Part 2 interface.
+- Part 2 extends the website with PHP includes, MySQL job and contribution data, application processing and authenticated HR management. Follow the local setup below to test these features.
+- GitHub Pages does not execute PHP or provide MySQL. The group repository's Pages URL currently displays this repository's documentation rather than the running Part 2 application.
+
 ## Run locally
 
 1. Start Apache and MySQL in XAMPP (or use a PHP server with the mysqli extension).
