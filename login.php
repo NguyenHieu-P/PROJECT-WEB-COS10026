@@ -3,16 +3,11 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 /*
  * login.php - HR Manager Login Page (bản dùng thư mục inc/)
- * ----------------------------------------------------------
- * Kiểm tra mật khẩu:
- *   - Nếu DB đã lưu hash: dùng password_verify().
- *   - Nếu DB còn lưu chữ thường: so sánh trực tiếp, đúng thì
- *     tự động băm lại và lưu hash vào DB.
  */
 
 session_start();
 
-// Bước 1: đã đăng nhập thì chuyển sang manage.php
+// Step 1: If already logged in, redirect to manage.php
 if (isset($_SESSION["username"])) {
     header("Location: manage.php");
     exit();
@@ -21,7 +16,7 @@ if (isset($_SESSION["username"])) {
 $error = "";
 $username = "";
 
-// Bước 2: xử lý khi form được gửi
+// Step 2: If form submitted, validate credentials
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = isset($_POST["username"]) ? trim($_POST["username"]) : "";
     $password = isset($_POST["password"]) ? $_POST["password"] : "";
@@ -29,14 +24,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($username === "" || $password === "") {
         $error = "Please enter both username and password.";
     } else {
-        // 2a. Kết nối database
+        // 2a. Connect to the database
         require_once("settings.php");
         $conn = @mysqli_connect($host, $user, $pwd, $sql_db);
 
         if (!$conn) {
             $error = "Unable to connect to the database.";
         } else {
-            // 2b. Tìm user theo username (prepared statement)
+            // 2b. Find the user in the database
             $stmt = mysqli_prepare($conn, "SELECT password FROM `user` WHERE username = ?");
             mysqli_stmt_bind_param($stmt, "s", $username);
             mysqli_stmt_execute($stmt);
@@ -44,19 +39,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $row = mysqli_fetch_assoc($result);   // null nếu không có user
             mysqli_stmt_close($stmt);
 
-            // 2c. Kiểm tra mật khẩu
+            // 2c. Check password
             $loginOK = false;
 
             if ($row) {
                 $stored = $row["password"];
-                // Chuỗi không phải hash thì algoName là "unknown"
+                // String hashing check: if the stored password is hashed, use password_verify(); if not, compare directly and rehash if correct.
                 $isHashed = (password_get_info($stored)["algoName"] !== "unknown");
 
                 if ($isHashed) {
-                    // DB đã lưu hash: dùng password_verify()
+                    // Stored password is hashed: verify using password_verify()
                     $loginOK = password_verify($password, $stored);
                 } else {
-                    // DB còn lưu chữ thường: so sánh, đúng thì băm lại và lưu
+                    // Stored password is not hashed: compare directly and rehash if correct
                     if (hash_equals($stored, $password)) {
                         $loginOK = true;
                         $newHash = password_hash($password, PASSWORD_DEFAULT);
@@ -82,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-// Bước 3: hiện trang
+// Step 3: Display the login form
 $pageTitle   = "Lumina Learn | HR Login";
 $bodyClass   = "apply-page";
 $currentPage = "";

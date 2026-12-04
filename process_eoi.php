@@ -1,11 +1,11 @@
 <?php
-// 1. Chặn truy cập trực tiếp bằng GET (không submit qua form)
+// 1. Block direct access via GET (not submitted through the form)
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: apply.php");
     exit();
 }
 
-// Hàm làm sạch dữ liệu (Sanitisation)
+// Data cleaning function (Sanitisation)
 function sanitise_input($data) {
     $data = trim($data);
     $data = stripslashes($data);
@@ -13,7 +13,7 @@ function sanitise_input($data) {
     return $data;
 }
 
-// 2. Lấy và làm sạch dữ liệu từ POST
+// 2. Get and sanitise data from POST
 $job_ref     = isset($_POST["job_reference"]) ? sanitise_input($_POST["job_reference"]) : "";
 $first_name  = isset($_POST["first_name"]) ? sanitise_input($_POST["first_name"]) : "";
 $last_name   = isset($_POST["last_name"]) ? sanitise_input($_POST["last_name"]) : "";
@@ -27,7 +27,7 @@ $email       = isset($_POST["email"]) ? sanitise_input($_POST["email"]) : "";
 $phone       = isset($_POST["phone"]) ? sanitise_input($_POST["phone"]) : "";
 $other_skills = isset($_POST["other_skills"]) ? sanitise_input($_POST["other_skills"]) : "";
 
-// Xử lý mảng skills[]
+// Process the skills[] array
 $skills_array = isset($_POST["skills"]) && is_array($_POST["skills"]) ? $_POST["skills"] : [];
 $clean_skills = [];
 foreach ($skills_array as $s) {
@@ -37,28 +37,28 @@ foreach ($skills_array as $s) {
 // 3. Server-side Validation
 $errors = [];
 
-// Job reference: đúng 5 ký tự chữ và số (hoặc khớp FE101 / UX102)
+// Job reference: exactly 5 alphanumeric characters (or matches FE101 / UX102)
 if (empty($job_ref)) {
     $errors[] = "Job reference number is required.";
 } elseif (!preg_match("/^[a-zA-Z0-9]{5}$/", $job_ref)) {
     $errors[] = "Job reference number must be exactly 5 alphanumeric characters (e.g., FE101 or UX102).";
 }
 
-// First name: tối đa 20 ký tự chữ cái
+// First name: up to 20 alphabetical characters
 if (empty($first_name)) {
     $errors[] = "First name is required.";
 } elseif (!preg_match("/^[a-zA-Z\s]{1,20}$/", $first_name)) {
     $errors[] = "First name must contain up to 20 alphabetical characters only.";
 }
 
-// Last name: tối đa 20 ký tự chữ cái
+// Last name: up to 20 alphabetical characters
 if (empty($last_name)) {
     $errors[] = "Last name is required.";
 } elseif (!preg_match("/^[a-zA-Z\s]{1,20}$/", $last_name)) {
     $errors[] = "Last name must contain up to 20 alphabetical characters only.";
 }
 
-// Date of birth: dd/mm/yyyy và tuổi từ 15 đến 80
+// Date of birth: dd/mm/yyyy and age between 15 and 80
 if (empty($dob)) {
     $errors[] = "Date of birth is required.";
 } elseif (!preg_match("/^(\d{2})\/(\d{2})\/(\d{4})$/", $dob, $matches)) {
@@ -85,27 +85,27 @@ if (empty($gender) || !in_array($gender, $valid_genders)) {
     $errors[] = "Please select a valid gender option.";
 }
 
-// Street address: tối đa 40 ký tự
+// Street address: up to 40 characters
 if (empty($street)) {
     $errors[] = "Street address is required.";
 } elseif (strlen($street) > 40) {
     $errors[] = "Street address must not exceed 40 characters.";
 }
 
-// Suburb / Town: tối đa 40 ký tự
+// Suburb / Town: up to 40 characters
 if (empty($suburb)) {
     $errors[] = "Suburb/Town is required.";
 } elseif (strlen($suburb) > 40) {
     $errors[] = "Suburb/Town must not exceed 40 characters.";
 }
 
-// State: 1 trong 8 bang của Úc
+// State: one of the 8 Australian states and territories
 $valid_states = ["VIC", "NSW", "QLD", "NT", "WA", "SA", "TAS", "ACT"];
 if (empty($state) || !in_array($state, $valid_states)) {
     $errors[] = "Please select a valid Australian state or territory.";
 }
 
-// Postcode: đúng 4 chữ số và khớp với State
+// Postcode: exactly 4 digits and must match the State
 if (empty($postcode)) {
     $errors[] = "Postcode is required.";
 } elseif (!preg_match("/^\d{4}$/", $postcode)) {
@@ -134,19 +134,19 @@ if (empty($email)) {
     $errors[] = "Invalid email address format.";
 }
 
-// Phone: 8 đến 12 chữ số (hoặc khoảng trắng)
+// Phone: 8 to 12 digits (or spaces)
 if (empty($phone)) {
     $errors[] = "Phone number is required.";
 } elseif (!preg_match("/^[0-9\s]{8,12}$/", $phone)) {
     $errors[] = "Phone number must contain 8 to 12 digits.";
 }
 
-// Core Skills: bắt buộc chọn ít nhất 1 (hoặc nếu form yêu cầu tick cả 3 thì đổi count($clean_skills) < 3)
+// Core Skills: at least 1 must be selected (if the form requires all 3 to be ticked, change to count($clean_skills) < 3)
 if (empty($clean_skills)) {
     $errors[] = "Please select at least one core skill.";
 }
 
-// Phân tách từng skill để lưu vào các cột Skill1, Skill2, Skill3 trong DB
+// Split each skill to store in the Skill1, Skill2, Skill3 columns in the DB
 $skill1 = isset($clean_skills[0]) ? $clean_skills[0] : "";
 $skill2 = isset($clean_skills[1]) ? $clean_skills[1] : "";
 $skill3 = isset($clean_skills[2]) ? $clean_skills[2] : "";
@@ -188,7 +188,7 @@ $skill3 = isset($clean_skills[2]) ? $clean_skills[2] : "";
 
     <?php else: ?>
       <?php
-      // 4. Kết nối Database (dùng file settings.php của nhóm)
+      // 4. Connect to the Database (using the team's settings.php file)
       require_once("settings.php");
       $conn = @mysqli_connect($host, $user, $pwd, $sql_db);
 
@@ -196,7 +196,7 @@ $skill3 = isset($clean_skills[2]) ? $clean_skills[2] : "";
           echo "<h1>Database Connection Error</h1>";
           echo "<p>Unable to connect to the database. Please try again later.</p>";
       } else {
-          // 5. Auto-create bảng eoi nếu chưa tồn tại
+          // 5. Auto-create the eoi table if it does not exist yet
           $create_table_sql = "CREATE TABLE IF NOT EXISTS eoi (
               EOInumber INT AUTO_INCREMENT PRIMARY KEY,
               JobReferenceNumber VARCHAR(10) NOT NULL,
@@ -220,7 +220,7 @@ $skill3 = isset($clean_skills[2]) ? $clean_skills[2] : "";
           if (!mysqli_query($conn, $create_table_sql)) {
               echo "<h1>Database Error</h1><p>Could not initialize table: " . mysqli_error($conn) . "</p>";
           } else {
-              // 6. Insert dữ liệu bằng Prepared Statement
+              // 6. Insert data using a Prepared Statement
               $insert_sql = "INSERT INTO eoi (
                   JobReferenceNumber, FirstName, LastName, DateOfBirth, Gender,
                   StreetAddress, SuburbTown, State, Postcode, Email, Phone,

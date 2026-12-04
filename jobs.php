@@ -1,9 +1,9 @@
 <?php 
 require_once "settings.php";
 
-$pageTitle   = "Lumina Learn | Careers";  // tiêu đề trên tab trình duyệt
-$bodyClass   = "jobs-page";               // class cho thẻ <body>
-$currentPage = "jobs";                    // để menu "Home" được tô sáng
+$pageTitle   = "Lumina Learn | Careers";  // title for <title> tag
+$bodyClass   = "jobs-page";               // class for <body> tag
+$currentPage = "jobs";                    // used by nav.inc to highlight current page
 
 include "inc/header.inc";
 include "inc/nav.inc";

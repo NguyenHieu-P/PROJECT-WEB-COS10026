@@ -97,8 +97,8 @@ $last_name  = isset($_GET["last_name"])  ? trim($_GET["last_name"])  : "";
 $sort       = isset($_GET["sort"])       ? $_GET["sort"]             : "EOInumber";
 $order      = isset($_GET["order"])      ? $_GET["order"]            : "ASC";
  
-// Kiểm tra cột sắp xếp và chiều sắp xếp theo danh sách trắng.
-// array_key_exists: $sort có phải là 1 "khoá" trong $sort_columns không?
+// Check that the sort column and order are valid; if not, use defaults.
+// array_key_exists: check if the key exists in the array (whitelist)
 if (!array_key_exists($sort, $sort_columns)) {
     $sort = "EOInumber";
 }
@@ -107,17 +107,17 @@ if ($order !== "ASC" && $order !== "DESC") {
 }
  
 // ==========================================================
-// BƯỚC 6. TRUY VẤN DANH SÁCH EOI
-// Mẹo: 1 câu SQL cố định dùng cho mọi trường hợp.
+// Step 6. QUERY THE LIST OF EOI
+// Tip: A fixed SQL query for all cases.
 //   (? = '' OR JobReferenceNumber = ?)
-//   nghĩa là: nếu ô Job reference để trống thì điều kiện luôn đúng
-//   (không lọc), còn nếu có giá trị thì chỉ lấy dòng có job ref đó.
-// Tìm tên dùng LIKE '%chữ%' để gõ 1 phần tên vẫn tìm được.
+//   means: if the Job reference field is empty, the condition is always true
+//   (no filtering), otherwise only fetch rows with that job reference.
+// Search names using LIKE '%text%' so that partial name input still finds matches.
 // ==========================================================
 $first_like = "%" . $first_name . "%";
 $last_like  = "%" . $last_name . "%";
  
-// $sort và $order đã qua danh sách trắng ở Bước 5 nên ghép vào SQL được an toàn.
+// Use prepared statement to avoid SQL injection. The query has 6 placeholders (?), so we need to bind 6 parameters.
 $sql = "SELECT * FROM eoi
         WHERE (? = '' OR JobReferenceNumber = ?)
           AND (? = '' OR FirstName LIKE ?)
@@ -125,7 +125,7 @@ $sql = "SELECT * FROM eoi
         ORDER BY " . $sort . " " . $order;
  
 $stmt = mysqli_prepare($conn, $sql);
-// 6 dấu ? nên cần 6 chữ "s" và 6 biến, đúng thứ tự
+// Bind parameters: 6 parameters, all strings (s), in the order of the placeholders in the SQL query.
 mysqli_stmt_bind_param($stmt, "ssssss",
     $job_ref, $job_ref,
     $first_name, $first_like,
@@ -136,7 +136,7 @@ $result = mysqli_stmt_get_result($stmt);
 $eois = mysqli_fetch_all($result, MYSQLI_ASSOC);   // lấy tất cả dòng thành 1 mảng
 mysqli_stmt_close($stmt);
  
-// Lấy danh sách các Job reference đang có trong bảng (cho 2 ô chọn)
+// Get the list of distinct job references for the filter dropdown
 $job_refs = [];
 $ref_result = mysqli_query($conn, "SELECT DISTINCT JobReferenceNumber FROM eoi ORDER BY JobReferenceNumber");
 while ($row = mysqli_fetch_assoc($ref_result)) {
@@ -146,25 +146,24 @@ while ($row = mysqli_fetch_assoc($ref_result)) {
 mysqli_close($conn);
  
 // ==========================================================
-// BƯỚC 7. HIỂN THỊ TRANG
+// Step 7. Display the page (HTML below)
 // ==========================================================
 $pageTitle   = "Lumina Learn | HR Management";
-$bodyClass   = "apply-page";   // mượn style form của trang Apply
+$bodyClass   = "apply-page";   // borrow the same CSS as the application form page
 $currentPage = "";
 include "inc/header.inc";
 include "inc/nav.inc";
 ?>
-<!-- Nạp CSS riêng của trang manage (file manage.css nằm cùng thư mục) -->
 <link rel="stylesheet" href="styles.css">
  
 <?php
 ?>
 
-<!-- ===== NỘI DUNG CHÍNH ===== -->
+<!-- ===== MAIN CONTENT ===== -->
  
 <main id="manage-main" style="max-width: 1200px; margin: 40px auto; padding: 0 50px;">
  
-    <!-- Tiêu đề + nút đăng xuất -->
+    <!-- title and log out button -->
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
         <h1 style="color: var(--purple); margin: 0;">HR Management Portal</h1>
         <p>
@@ -172,14 +171,14 @@ include "inc/nav.inc";
         </p>
     </div>
  
-    <!-- Thông báo sau khi sửa/xoá -->
+    <!-- Notification after edit/delete -->
     <?php if ($message !== ""): ?>
         <p style="margin: 20px 0; padding: 12px 16px; border-radius: 9px; background: #d1fae5; font-weight: 700;">
             <?php echo e($message); ?>
         </p>
     <?php endif; ?>
  
-    <!-- ===== FORM A + B + C: LỌC, TÌM, SẮP XẾP (GET) ===== -->
+    <!-- ===== FORM A + B + C: FILTER, FIND, SORT (GET) ===== -->
     <form method="get" action="manage.php" class="apply-fieldset" style="margin-top: 24px;">
         <fieldset style="border: 0; margin: 0; padding: 0;">
             <legend style="font-weight: 700; color: var(--purple-dark); font-size: 1.125rem;">Search EOIs</legend>
@@ -223,19 +222,19 @@ include "inc/nav.inc";
             </div>
             <p style="margin-top: 18px;">
                 <button type="submit" class="button button-primary">Search</button>
-                <!-- Link về manage.php không kèm tham số = xem tất cả EOI -->
+                <!-- Link to manage.php without parameters = view all EOIs -->
                 <a class="button button-secondary" href="manage.php">Show all EOIs</a>
             </p>
         </fieldset>
     </form>
  
-    <!-- ===== KẾT QUẢ + FORM D: CẬP NHẬT STATUS ===== -->
+    <!-- ===== RESULTS ===== -->
     <h2 style="color: var(--purple);"><?php echo count($eois); ?> EOI(s) found</h2>
  
     <?php if (count($eois) === 0): ?>
         <p>No EOIs match your search.</p>
     <?php else: ?>
-        <!-- style nowrap: giữ các ô ngắn (mã, ngày, số điện thoại) trên 1 dòng -->
+        <!-- Results table -->
         <div class="table-wrap" style="max-width: none;">
             <table class="career-table">
                 <thead>
@@ -272,15 +271,13 @@ include "inc/nav.inc";
                             <td style="white-space: nowrap;"><?php echo e($eoi["Phone"]); ?></td>
                             <td>
                                 <?php
-                                // Gộp các kỹ năng không rỗng, cách nhau bởi dấu phẩy
+                                // Combine skills into a comma-separated string, ignoring empty skills
                                 $skills = array_filter([$eoi["Skill1"], $eoi["Skill2"], $eoi["Skill3"], $eoi["OtherSkills"]]);
                                 echo e(implode(", ", $skills));
                                 ?>
                             </td>
                             <td>
-                                <!-- Mỗi dòng có 1 form nhỏ để đổi Status.
-                                     Không ghi action: form gửi về đúng địa chỉ hiện tại
-                                     (giữ nguyên bộ lọc đang dùng). -->
+                                <!-- Status update form -->
                                 <form method="post">
                                     <input type="hidden" name="action" value="update_status">
                                     <input type="hidden" name="eoi_number" value="<?php echo e($eoi["EOInumber"]); ?>">
@@ -302,7 +299,7 @@ include "inc/nav.inc";
         </div>
     <?php endif; ?>
  
-    <!-- ===== FORM E: XOÁ TẤT CẢ EOI THEO JOB REFERENCE (POST) ===== -->
+    <!-- ===== DELETE FORM ===== -->
     <form method="post" action="manage.php" class="apply-fieldset" style="margin-top: 32px;">
         <fieldset style="border: 0; margin: 0; padding: 0;">
             <legend style="font-weight: 700; color: #b91c1c; font-size: 1.125rem;">Delete all EOIs for a job reference</legend>
@@ -316,7 +313,7 @@ include "inc/nav.inc";
                     <?php endforeach; ?>
                 </select>
             </div>
-            <!-- Ô xác nhận bắt buộc tick, tránh bấm nhầm -->
+            <!-- Confirmation checkbox -->
             <p style="margin-top: 12px;">
                 <input type="checkbox" id="confirm_delete" name="confirm_delete" required>
                 <label for="confirm_delete">I understand this cannot be undone.</label>

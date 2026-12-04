@@ -1,40 +1,35 @@
 <?php
 /*
  * about.php - About Our Team
- * ----------------------------------------------------------
- * Phần "Part 1" và "Part 2" của mỗi thành viên lấy từ bảng `about`
- * trong database lumina_db (cột student_id, part1, part2).
- * Nếu không kết nối được DB, trang vẫn hiện bình thường,
- * chỉ có thêm 1 dòng thông báo thay vì báo lỗi trắng trang.
  */
 
 // ==========================================================
-// BƯỚC 1. KHAI BÁO BIẾN CHO header.inc VÀ nav.inc
+// STEP 1. VARIABLES USED BY header.inc AND nav.inc
 // ==========================================================
-$pageTitle   = "Lumina Learn | About Our Team";  // tiêu đề trên tab trình duyệt
-$bodyClass   = "about-page";                     // class cho thẻ <body>
-$currentPage = "about";                          // để menu "About Us" được tô sáng
+$pageTitle   = "Lumina Learn | About Our Team";  // title shown on the browser tab
+$bodyClass   = "about-page";                     // CSS class for the <body> tag
+$currentPage = "about";                          // highlights "About Us" in the menu
 
 // ==========================================================
-// BƯỚC 2. HÀM IN CHỮ RA HTML AN TOÀN (chống chèn mã HTML/JS)
+// STEP 2. HELPER TO PRINT TEXT SAFELY INTO HTML (prevents HTML/JS injection)
 // ==========================================================
 function about_escape($text) {
     return htmlspecialchars((string)$text, ENT_QUOTES, "UTF-8");
 }
 
 // ==========================================================
-// BƯỚC 3. LẤY DỮ LIỆU TỪ BẢNG `about`
+// STEP 3. LOAD DATA FROM THE `about` TABLE
 // ==========================================================
-// $contributions sẽ có dạng:
+// $contributions will look like this:
 //   $contributions["106208949"]["part1"] = "Develops index.html, ..."
 //   $contributions["106208949"]["part2"] = "Converts the Home page ..."
 $contributions = [];
-$databaseUnavailable = false;   // true = không lấy được dữ liệu
+$databaseUnavailable = false;   // true = the data could not be loaded
 
 require_once "settings.php";
 
-// Từ PHP 8.1, lỗi mysqli sẽ "ném" exception và trang báo lỗi 500.
-// Dòng dưới tắt chế độ đó để mình tự kiểm tra lỗi bằng if.
+// Since PHP 8.1, mysqli errors throw exceptions and the page shows error 500.
+// The line below turns that off so we can check for errors with if statements.
 mysqli_report(MYSQLI_REPORT_OFF);
 
 $conn = @mysqli_connect($host, $user, $pwd, $sql_db);
@@ -42,16 +37,16 @@ $conn = @mysqli_connect($host, $user, $pwd, $sql_db);
 if (!$conn) {
     $databaseUnavailable = true;
 } else {
-    // Đặt bảng mã utf8mb4 để dấu tiếng Việt và ký tự ’ hiện đúng
+    // Use utf8mb4 so Vietnamese accents and the ’ character display correctly
     mysqli_set_charset($conn, "utf8mb4");
 
     $result = mysqli_query($conn, "SELECT student_id, part1, part2 FROM about");
 
     if (!$result) {
-        // Thường do chưa tạo bảng `about` (chạy file about.sql)
+        // Usually means the `about` table has not been created (run about.sql)
         $databaseUnavailable = true;
     } else {
-        // Đọc từng dòng, cất vào mảng theo mã sinh viên
+        // Read each row and store it in the array, keyed by student ID
         while ($row = mysqli_fetch_assoc($result)) {
             $contributions[$row["student_id"]] = [
                 "part1" => $row["part1"],
@@ -64,9 +59,9 @@ if (!$conn) {
 }
 
 // ==========================================================
-// BƯỚC 4. IN GIAO DIỆN
-// header.inc đã in sẵn <!DOCTYPE html> ... <body>,
-// footer.inc in sẵn </body></html>, nên file này không viết lại.
+// STEP 4. OUTPUT THE PAGE
+// header.inc already prints <!DOCTYPE html> ... <body>,
+// and footer.inc prints </body></html>, so this file does not repeat them.
 // ==========================================================
 include "inc/header.inc";
 include "inc/nav.inc";
