@@ -1,48 +1,84 @@
-<?php 
-require_once "settings.php";
+<?php
+/*
+ * about.php - About Our Team
+ * ----------------------------------------------------------
+ * Phần "Part 1" và "Part 2" của mỗi thành viên lấy từ bảng `about`
+ * trong database lumina_db (cột student_id, part1, part2).
+ * Nếu không kết nối được DB, trang vẫn hiện bình thường,
+ * chỉ có thêm 1 dòng thông báo thay vì báo lỗi trắng trang.
+ */
 
+// ==========================================================
+// BƯỚC 1. KHAI BÁO BIẾN CHO header.inc VÀ nav.inc
+// ==========================================================
 $pageTitle   = "Lumina Learn | About Our Team";  // tiêu đề trên tab trình duyệt
-$bodyClass   = "about-page";               // class cho thẻ <body>
-$currentPage = "about";                    // để menu "Home" được tô sáng
+$bodyClass   = "about-page";                     // class cho thẻ <body>
+$currentPage = "about";                          // để menu "About Us" được tô sáng
 
-include "inc/header.inc";
-include "inc/nav.inc";
-
-$conn = mysqli_connect($host, $user, $pwd, $sql_db);
-
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
+// ==========================================================
+// BƯỚC 2. HÀM IN CHỮ RA HTML AN TOÀN (chống chèn mã HTML/JS)
+// ==========================================================
+function about_escape($text) {
+    return htmlspecialchars((string)$text, ENT_QUOTES, "UTF-8");
 }
 
+// ==========================================================
+// BƯỚC 3. LẤY DỮ LIỆU TỪ BẢNG `about`
+// ==========================================================
+// $contributions sẽ có dạng:
+//   $contributions["106208949"]["part1"] = "Develops index.html, ..."
+//   $contributions["106208949"]["part2"] = "Converts the Home page ..."
+$contributions = [];
+$databaseUnavailable = false;   // true = không lấy được dữ liệu
+
+require_once "settings.php";
+
+// Từ PHP 8.1, lỗi mysqli sẽ "ném" exception và trang báo lỗi 500.
+// Dòng dưới tắt chế độ đó để mình tự kiểm tra lỗi bằng if.
+mysqli_report(MYSQLI_REPORT_OFF);
+
+$conn = @mysqli_connect($host, $user, $pwd, $sql_db);
+
+if (!$conn) {
+    $databaseUnavailable = true;
+} else {
+    // Đặt bảng mã utf8mb4 để dấu tiếng Việt và ký tự ’ hiện đúng
+    mysqli_set_charset($conn, "utf8mb4");
+
+    $result = mysqli_query($conn, "SELECT student_id, part1, part2 FROM about");
+
+    if (!$result) {
+        // Thường do chưa tạo bảng `about` (chạy file about.sql)
+        $databaseUnavailable = true;
+    } else {
+        // Đọc từng dòng, cất vào mảng theo mã sinh viên
+        while ($row = mysqli_fetch_assoc($result)) {
+            $contributions[$row["student_id"]] = [
+                "part1" => $row["part1"],
+                "part2" => $row["part2"]
+            ];
+        }
+        mysqli_free_result($result);
+    }
+    mysqli_close($conn);
+}
+
+// ==========================================================
+// BƯỚC 4. IN GIAO DIỆN
+// header.inc đã in sẵn <!DOCTYPE html> ... <body>,
+// footer.inc in sẵn </body></html>, nên file này không viết lại.
+// ==========================================================
+include "inc/header.inc";
+include "inc/nav.inc";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
-<meta content="#3933ad" name="theme-color">
-<meta content="Meet the four-person student team behind the Lumina Learn EdTech recruitment website." name="description">
-<meta content="website" property="og:type">
-<meta content="Lumina Learn" property="og:site_name">
-<meta content="Lumina Learn | About Our Team" property="og:title">
-<meta content="Meet the four-person student team behind the Lumina Learn EdTech recruitment website." property="og:description">
-<title>
-   Lumina Learn | About Our Team
-  </title>
-<link href="images/favicon.ico" rel="icon" sizes="any">
-<link href="images/favicon.svg" rel="icon" type="image/svg+xml">
-<link href="styles/style.css" rel="stylesheet">
 <!-- Small embedded CSS example required by the assignment. -->
 <style>
-   .about-page .about-team-name { font-style: normal; }
-  </style>
-</head>
-<body class="about-page">
-<a class="skip-link" href="#about-main">
-   Skip to main content
-  </a>
-<!-- Sticky navigation -->
+    .about-page .about-team-name { font-style: normal; }
+</style>
+
+<a class="skip-link" href="#about-main">Skip to main content</a>
+
 <main id="about-main" tabindex="-1">
 <section aria-labelledby="about-title" class="about-hero">
 <div>
@@ -411,7 +447,7 @@ if (!$conn) {
 <p>
      See how our shared EdTech direction comes to life in the company's recruitment opportunities
     </p>
-<a class="button button-dark" href="jobs.html">
+<a class="button button-dark" href="jobs.php">
      Explore Jobs
     </a>
 </section>
@@ -427,8 +463,5 @@ if (!$conn) {
     </p>
 </section>
 </main>
-</body>
-<?php
-    include "inc/footer.inc";
-    ?>
-</html>
+
+<?php include "inc/footer.inc"; ?>
