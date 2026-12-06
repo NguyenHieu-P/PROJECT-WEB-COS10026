@@ -29,7 +29,7 @@ The supplied user SQL seeds username `admin` with password `123`. This is a clas
 
 PHP/INC syntax checks passed. A synthetic valid application was saved to MySQL with New status and its EOI reference was verified; the test row was then removed. Invalid email, mismatched state/postcode and missing skills were rejected. All four About records contain Part 1 and Part 2 contributions.
 
-`manage.php` still has a stylesheet tag before `session_start()` and its redirect. Local testing returned the expected 302 redirect, but this should be reviewed because sending HTML before headers can fail when output buffering is disabled. This file has not been changed in this update. Full authenticated management and final validator/WAVE checks are still pending.
+The output before PHP in `manage.php` has been removed. Session startup was checked with output buffering disabled, and signed-out access redirected to login with HTTP 302. Full authenticated management and final validator/WAVE checks are still pending.
 
 ## Project
 

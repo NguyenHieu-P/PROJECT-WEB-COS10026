@@ -1,4 +1,4 @@
-<?php 
+<?php
 require_once "settings.php";
 
 $pageTitle   = "Lumina Learn | Careers";  // title for <title> tag
@@ -75,7 +75,7 @@ $job_count = mysqli_num_rows($result);
                 <input type="search" id="keyword" name="keyword" placeholder="Enter job title or reference" value="<?php echo htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8'); ?>">
                 <button type="submit" class="button button-primary">Search</button>
             </form>
-            
+
             <div class="jobs-layout">
                 <!-- aside benefits and support -->
                 <aside class="jobs-aside" aria-labelledby="jobs-aside-title">
@@ -93,14 +93,14 @@ $job_count = mysqli_num_rows($result);
                     </section>
                 </aside>
                 <!-- job overview show basic infomation 1-->
-                <div class="jobs-list jobs-overview" 
+                <div class="jobs-list jobs-overview"
                     role = "group" aria-label="Available jobs">
                     <?php
                     if ($job_count == 0) {
                         echo "<p class='no-jobs'>No matching jobs found. Try another keyword.</p>";
                     }
                     ?>
-                    <?php 
+                    <?php
                     while ($job = mysqli_fetch_assoc($result)) {
                     ?>
                     <article class = "jobs-overview-card section-anchor"
@@ -118,7 +118,7 @@ $job_count = mysqli_num_rows($result);
                                 <dt>Location</dt>
                                 <dd> <?php echo htmlspecialchars($job['location']); ?></dd>
                             </div>
-                            
+
                             <div>
                                 <dt>Work arrangement</dt>
                                 <dd> <?php echo htmlspecialchars($job['work_arrangement']); ?></dd>
@@ -186,7 +186,7 @@ $job_count = mysqli_num_rows($result);
                                 <section class = "job-detail">
                                     <h4>Key responsibilities</h4>
                                     <ol>
-                                        <?php  
+                                        <?php
                                         $items = explode("\n", $job['responsibilities']);
                                         foreach ($items as $item) {
                                            if (trim($item) !== '') {
@@ -200,7 +200,7 @@ $job_count = mysqli_num_rows($result);
                                 <section class = "job-detail">
                                     <h4>Essential requirements</h4>
                                     <ul>
-                                        <?php  
+                                        <?php
                                         $items = explode("\n", $job['essential_requirements']);
                                         foreach ($items as $item) {
                                            if (trim($item) !== '') {
@@ -214,7 +214,7 @@ $job_count = mysqli_num_rows($result);
                                 <section class = "job-detail">
                                     <h4>Preferable requirements</h4>
                                     <ul>
-                                        <?php  
+                                        <?php
                                         $items = explode("\n", $job['preferable_requirements']);
                                         foreach ($items as $item) {
                                            if (trim($item) !== '') {
@@ -240,7 +240,6 @@ $job_count = mysqli_num_rows($result);
                     </article>
                     <?php } ?> <!-- end while loop -->
                 </div> <!-- end jobs-overview -->
-                </div>  
             </div>
                     <section class="jobs-application-steps section-anchor" aria-labelledby="application-steps-title">
                         <h2 id="application-steps-title">How to apply</h2>

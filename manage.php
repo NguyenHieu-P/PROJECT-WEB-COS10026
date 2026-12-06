@@ -1,5 +1,3 @@
-<link href="styles.css" rel="stylesheet">
-
 <?php
 /*
  * manage.php - HR manager page for Lumina Learn.

@@ -2685,14 +2685,18 @@ html {
 /* Jobs Search Bar */
 .jobs-search {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     padding: 24px;
-    margin: 25px 0;
+    margin: 25px auto;
     background: #f7f7fc;
     border: 1px solid #e3e1f2;
     border-radius: 16px;
+    width: 100%;
+    max-width: 1220px;
+    box-sizing: border-box;
+
 }
 
 .jobs-search label {
